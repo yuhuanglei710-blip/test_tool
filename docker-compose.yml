@@ -1,0 +1,45 @@
+# 中心后端 + MySQL 一键部署（部署在团队固定的一台机器上）
+# 使用： docker compose up -d
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: test-tool-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      MYSQL_DATABASE: test_tool
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 首次启动自动执行建表与种子数据
+      - ./sql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build: ./server
+    container_name: test-tool-server
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: test_tool
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      # 生产务必覆盖以下两个密钥
+      JWT_SECRET: ${JWT_SECRET:-test-tool-default-secret-key-change-me-in-prod-0123456789}
+      AES_KEY: ${AES_KEY:-testToolAesKey16}
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql-data:

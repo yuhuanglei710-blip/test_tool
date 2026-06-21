@@ -1,0 +1,39 @@
+# ---- Java / Maven ----
+target/
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+
+# bundletool 由本地代理首次启动时自动下载，不入库（仓库零二进制）
+agent/tools/
+
+# ---- IDE ----
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# ---- 前端 ----
+node_modules/
+dist/
+.npmrc
+*.local
+.npm-cache/
+
+# ---- 本地工具配置（非项目代码） ----
+.claude/
+
+# ---- 本地代理运行产物（安装包/转换产物，不入库代码仓库） ----
+agent/storage/
+agent/work/
+
+# ---- 环境/密钥 ----
+.env
+*.env.local
+
+# ---- 系统 ----
+.DS_Store
+Thumbs.db

@@ -1,0 +1,37 @@
+server:
+  port: 9527
+  # 仅监听本机回环地址，不对局域网开放
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: test-tool-agent
+  servlet:
+    multipart:
+      max-file-size: 2048MB
+      max-request-size: 2048MB
+
+agent:
+  # adb 可执行文件路径，默认依赖 PATH
+  adb-path: ${ADB_PATH:adb}
+  # bundletool jar 路径（用于 AAB 转换）。留空则自动探测/自动下载到 tools/bundletool.jar
+  bundletool-path: ${BUNDLETOOL_PATH:}
+  # 找不到 bundletool 时自动下载相关配置
+  bundletool:
+    # 是否允许自动下载（离线环境可设 false）
+    auto-download: ${BUNDLETOOL_AUTO_DOWNLOAD:true}
+    version: ${BUNDLETOOL_VERSION:1.18.3}
+    # 下载地址（默认 GitHub；国内网络慢可换镜像，{ver} 会被版本号替换）
+    download-url: ${BUNDLETOOL_URL:https://github.com/google/bundletool/releases/download/{ver}/bundletool-all-{ver}.jar}
+  # 本地存储目录：上传的安装包与 AAB 转换产物（永久保留，不自动清理）
+  storage-dir: ${AGENT_STORAGE:./storage}
+  # 中心后端地址（用于上报设备/操作元数据，供团队可见的历史记录）
+  central-base-url: ${CENTRAL_URL:http://localhost:8080}
+  # 是否启用中心上报（身份认证方案落地前默认关闭）
+  report-enabled: ${REPORT_ENABLED:false}
+  # 前端开发地址，用于 CORS 放行
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+
+logging:
+  level:
+    com.testtool.agent: debug
